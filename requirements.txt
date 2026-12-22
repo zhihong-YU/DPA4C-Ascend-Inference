@@ -1,0 +1,6 @@
+# Ascend inference on CPython 3.11. Install the device-specific wheels first.
+# PyTorch 2.10.0, torch_npu 2.10.0, Ascend Triton 3.5.1 and CANN 9.0.0
+# must be compatible. See docs/installation.md for DeePMD-kit and FlagGems.
+numpy==2.4.4
+ase==3.29.0
+scipy>=1.10

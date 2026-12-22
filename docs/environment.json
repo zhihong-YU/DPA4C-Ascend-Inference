@@ -1,0 +1,22 @@
+{
+  "architecture": "aarch64",
+  "cann": "cann-9.0.0",
+  "device": "Ascend910_9382",
+  "packages": {
+    "ase": "3.29.0",
+    "deepmd": "3.2.0",
+    "flag_gems": "unknown",
+    "numpy": "2.4.4",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0",
+    "triton": "3.5.1"
+  },
+  "python": "3.11.15",
+  "source_sha256": {
+    "deepmd.kernels.cuda.dpa4c.graph_compress": "b5bf42db83c51af821381d2e6431d2e30de075864b89b8b7955cd26264547085",
+    "deepmd.kernels.cuda.graph_fitting": "f68b933ca0b1a6a7d0b84700a3f37b56e6d1c48d6711b52c67759930a1eeb21a",
+    "deepmd.pt_expt.utils.serialization": "255ffdd42c94ef7777a4b6ab1d35557435eaaddb480d8022428df423543f6886",
+    "flag_gems.utils.codegen_config_utils": "fd470569ef3d87a5ef6ba5044227be8443925316a4c0937a7eae5cd15a63adf1",
+    "flag_gems.utils.libentry": "ccab30649a8da6ecaf96f7724d51927086e6aac682378587d76f5f5784262726"
+  }
+}

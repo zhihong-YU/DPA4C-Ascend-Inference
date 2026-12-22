@@ -1,0 +1,22 @@
+{
+  "model_sha256": "e785f49a50bfe4e771313546c8e7c8300affb3182449c67b6d4326482791f1dc",
+  "precision": "hf32",
+  "format": "pt2",
+  "input_sha256": "45498364473923815c4e36491e8eafd11ddee2da9d9cc6cdc764f267c5696d36",
+  "edges": 4735208,
+  "streams": [
+    832,
+    1088,
+    1088,
+    1088,
+    1088,
+    960
+  ],
+  "calls": 974,
+  "hits": 828,
+  "task_hits": 1452,
+  "tasks": 1796,
+  "coverage_pct": 85.01026694045174,
+  "task_pct": 80.84632516703786,
+  "idle_pct": 1.1304407483999968
+}

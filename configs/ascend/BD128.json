@@ -1,0 +1,118 @@
+{
+  "cards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "case": {
+    "fmt": "pt2",
+    "prec": "hf32",
+    "n": 128,
+    "case": "diamond",
+    "tiles": 288
+  },
+  "phases": [
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 1
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 2
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 4
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 8
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 16
+    },
+    {
+      "steps": 26,
+      "window": 0,
+      "warmup": 5,
+      "world": 1,
+      "mode": "throughput"
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 16,
+      "mode": "throughput"
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 16,
+      "host": true
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 1,
+      "host": true
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 16
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 8
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 4
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 2
+    },
+    {
+      "warmup": 5,
+      "steps": 26,
+      "window": 0,
+      "world": 1
+    }
+  ],
+  "check": 24
+}

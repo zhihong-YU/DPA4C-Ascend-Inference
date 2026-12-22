@@ -1,0 +1,29 @@
+{
+  "weights": {
+    "pt": "3560f0ff366268c4462b0e06f9a704ef6d84d4edfe9cab411f43850d4e7221c6",
+    "pt2": "e785f49a50bfe4e771313546c8e7c8300affb3182449c67b6d4326482791f1dc"
+  },
+  "parameters": {
+    "n_pt": 23,
+    "n_pt2": 23,
+    "matched": 23,
+    "values": 2188865,
+    "matched_sha256": "f241d3752b74228513c47d9b5a0f8a5c4532a2535cad8e1c72a91a37e433572f",
+    "pt_sha256": "f241d3752b74228513c47d9b5a0f8a5c4532a2535cad8e1c72a91a37e433572f",
+    "pt2_sha256": "f241d3752b74228513c47d9b5a0f8a5c4532a2535cad8e1c72a91a37e433572f"
+  },
+  "buffers": {
+    "n_pt": 15,
+    "n_pt2": 28,
+    "matched": 15,
+    "values": 16960,
+    "matched_sha256": "2e82183d39165dacc3b03a4ae82f8e8244645780db379cece4a18c0c0c9fbed2",
+    "pt_sha256": "2e82183d39165dacc3b03a4ae82f8e8244645780db379cece4a18c0c0c9fbed2",
+    "pt2_sha256": "15f2c6d773938eb564b7fc5f033989313c33c28667a36d600240b67625b961c1"
+  },
+  "payload": {
+    "model.json": "d9238755d7167802654a63c84ab4c84f230fadee081c35bc62c37dd279edd438",
+    "model_def_script.json": "244369a08f2a3b41996044b9c965a0935c503d3cb37933e238abd2b5043b2c5a",
+    "metadata.json": "7100e403f24d82409f17a93bcd86549f14c92e5d94a65e5b0ec49f1ef43dba7d"
+  }
+}

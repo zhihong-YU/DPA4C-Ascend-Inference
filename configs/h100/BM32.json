@@ -1,0 +1,97 @@
+{
+  "tag": "BM32_3",
+  "case": {
+    "fmt": "pt2",
+    "prec": "hf32",
+    "n": 32,
+    "case": "molecule",
+    "tiles": 864,
+    "frames": 55296,
+    "kind": "per_device"
+  },
+  "phases": [
+    {
+      "world": 1,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 2,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 4,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 8,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 8,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 4,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 2,
+      "warmup": 5,
+      "steps": 26
+    },
+    {
+      "world": 1,
+      "warmup": 5,
+      "steps": 26
+    }
+  ],
+  "ref": [
+    {
+      "input_sha256": "8275c8b4588a2d4ef03ea3b39184f6fbc2fd80c3c754145699469fe0d3a1ffed",
+      "edges": 42619228,
+      "flops": 4004489928195
+    },
+    {
+      "input_sha256": "edf375911a538409ecd7c2aab7a76793911ab6a7d7f3e6800d6c9ca5d3509f1c",
+      "edges": 42617644,
+      "flops": 4004476991667
+    },
+    {
+      "input_sha256": "cb397a1534beb2feee888492966d39431940a68ed8902cebbdfecda1b5e0e93a",
+      "edges": 42615872,
+      "flops": 4004462519743
+    },
+    {
+      "input_sha256": "d80e14b46acd7503a59dc88888c052792071ffc78617e9c3d8c2947cb55b3d01",
+      "edges": 42617184,
+      "flops": 4004473234847
+    },
+    {
+      "input_sha256": "da917233af6b34a20ec4323dd27e19a5130efe9347f6eca7406b4de0879e3acc",
+      "edges": 42617896,
+      "flops": 4004479049751
+    },
+    {
+      "input_sha256": "3292def5c32bab79b79626f3650a006954afdf9698ec78be07917c26ea8b397a",
+      "edges": 42616354,
+      "flops": 4004466456237
+    },
+    {
+      "input_sha256": "7ad29b0472e93889e339e30f7833748417789f45bd2f2fdb036d585ca14fece0",
+      "edges": 42618038,
+      "flops": 4004480209465
+    },
+    {
+      "input_sha256": "5d8a71b44245db7e86bbb63d9a8f186e40ff1cbd62c2efe4dec2866500f8bcff",
+      "edges": 42616588,
+      "flops": 4004468367315
+    }
+  ],
+  "check": 64
+}

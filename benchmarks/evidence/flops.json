@@ -1,0 +1,305 @@
+{
+  "coeff": [
+    -10,
+    2066134,
+    8,
+    8167,
+    -1
+  ],
+  "by_op": {
+    "aten.add.Tensor@torch.float32": [
+      0,
+      8444,
+      0,
+      1548,
+      0
+    ],
+    "aten.add.Tensor@torch.float64": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "aten.add_.Tensor@torch.float64": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "aten.bmm.default@torch.float32": [
+      0,
+      18754,
+      0,
+      2048,
+      0
+    ],
+    "aten.div.Tensor@torch.float32": [
+      0,
+      2,
+      0,
+      16,
+      0
+    ],
+    "aten.floor.default@torch.float32": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "aten.index_add_.default@torch.float32": [
+      0,
+      0,
+      0,
+      240,
+      0
+    ],
+    "aten.index_put.default@torch.float32": [
+      0,
+      191,
+      0,
+      0,
+      0
+    ],
+    "aten.index_put_.default@torch.float32": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "aten.mm.default@torch.float32": [
+      0,
+      2018368,
+      0,
+      0,
+      0
+    ],
+    "aten.mul.Scalar@torch.float32": [
+      0,
+      2,
+      0,
+      2,
+      0
+    ],
+    "aten.mul.Tensor@torch.float32": [
+      0,
+      3117,
+      3,
+      3251,
+      0
+    ],
+    "aten.neg.default@torch.float32": [
+      0,
+      12,
+      0,
+      16,
+      0
+    ],
+    "aten.pow.Tensor_Scalar@torch.float32": [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    "aten.reciprocal.default@torch.float32": [
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    "aten.rsub.Scalar@torch.float32": [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    "aten.silu.default@torch.float32": [
+      0,
+      5760,
+      0,
+      0,
+      0
+    ],
+    "aten.silu_backward.default@torch.float32": [
+      0,
+      10368,
+      0,
+      0,
+      0
+    ],
+    "aten.sqrt.default@torch.float32": [
+      0,
+      2,
+      0,
+      1,
+      0
+    ],
+    "aten.sub.Tensor@torch.float32": [
+      0,
+      546,
+      3,
+      12,
+      0
+    ],
+    "aten.sum.default@torch.float32": [
+      0,
+      1,
+      0,
+      0,
+      -1
+    ],
+    "aten.sum.dim_IntList@torch.float32": [
+      -9,
+      562,
+      2,
+      1028,
+      0
+    ],
+    "aten.sum.dim_IntList@torch.float64": [
+      -1,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "probes": [
+    [
+      [
+        1,
+        16,
+        256,
+        66,
+        1
+      ],
+      33599203
+    ],
+    [
+      [
+        1,
+        16,
+        256,
+        10,
+        1
+      ],
+      33141851
+    ],
+    [
+      [
+        3,
+        48,
+        768,
+        592,
+        1
+      ],
+      104015409
+    ],
+    [
+      [
+        3,
+        96,
+        3072,
+        1258,
+        1
+      ],
+      208647495
+    ],
+    [
+      [
+        4,
+        256,
+        16384,
+        3462,
+        1
+      ],
+      557335489
+    ],
+    [
+      [
+        5,
+        40,
+        320,
+        210,
+        1
+      ],
+      84362939
+    ],
+    [
+      [
+        4,
+        96,
+        2304,
+        522,
+        1
+      ],
+      202630429
+    ],
+    [
+      [
+        2,
+        192,
+        18432,
+        2278,
+        1
+      ],
+      415449589
+    ],
+    [
+      [
+        1,
+        128,
+        16384,
+        4294,
+        1
+      ],
+      299665311
+    ],
+    [
+      [
+        1,
+        256,
+        65536,
+        5398,
+        1
+      ],
+      573540047
+    ],
+    [
+      [
+        1,
+        512,
+        262144,
+        14880,
+        1
+      ],
+      1181482709
+    ],
+    [
+      [
+        7,
+        224,
+        7168,
+        5666,
+        1
+      ],
+      509145511
+    ],
+    [
+      [
+        8,
+        128,
+        2048,
+        1520,
+        1
+      ],
+      276895295
+    ]
+  ],
+  "original": 444941187415
+}

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpa4c-ascend"
+version = "0.1.0+pt2hf32"
+description = "DPA4C pt2 HF32 inference on Ascend with paired H100 measurements"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "ase>=3.22", "scipy>=1.10"]
+
+[project.scripts]
+dpa4c-ascend = "dpa4c_ascend.cli:main"
+dpa4c-scaling = "lab.runner:main"
+
+[tool.setuptools.packages.find]
+include = ["dpa4c_ascend*", "lab*", "cuda_bench*"]
+
+[tool.setuptools.package-data]
+dpa4c_ascend = ["native/*.asc", "native/*.cpp"]
+lab = ["*.asc"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
