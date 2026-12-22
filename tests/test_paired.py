@@ -95,7 +95,7 @@ class MatchingTests(unittest.TestCase):
 
     def test_no_phantom_tf32(self):
         ref = verify.executed(FORMAT, PRECISION)
-        self.assertEqual(ref, "tf32" if (FORMAT, PRECISION) == ("pt", "hf32") else "fp32")
+        self.assertEqual(ref, "tf32" if PRECISION == "hf32" else "fp32")
         altered = copy.deepcopy(self.record)
         altered["h100"]["profile"]["tf32_kernels"] += 1
         with self.assertRaises(ValueError):
@@ -156,6 +156,47 @@ class MatchingTests(unittest.TestCase):
         q["altered_loaded"] = ["deepmd/pt_expt/model/make_model.py"]
         with self.assertRaises(ValueError):
             verify.provenance.source(q, p, ROOT)
+
+    def test_tf32_peak_and_official_control(self):
+        other = verify.read(ROOT / "benchmarks/official/standard.json")
+        current = verify.read(ROOT / "benchmarks/evidence/standard.json")
+        self.assertNotEqual(
+            other["engine"]["extension_sha256"], current["engine"]["extension_sha256"]
+        )
+        self.assertGreater(current["profile"]["tf32_kernels"], other["profile"]["tf32_kernels"])
+        if FORMAT == "pt2":
+            self.assertEqual(other["profile"]["tf32_kernels"], 0)
+            self.assertEqual(
+                current["engine"]["cuda_package_sha256"], other["engine"]["cuda_package_sha256"]
+            )
+        rows = verify.audit(ROOT)["fitter_comparison.csv"]
+        self.assertEqual(len(rows), 1 + 4 * len(self.route["cases"]))
+        for row in rows:
+            self.assertEqual(row["peak_tflops"], 494.7)
+            self.assertAlmostEqual(row["saved_ms"], row["official_ms"] - row["tf32_fit_ms"])
+            self.assertAlmostEqual(
+                row["throughput_gain_pct"], 100 * (row["official_ms"] / row["tf32_fit_ms"] - 1)
+            )
+            if row["case"] != "standard":
+                for key, ms in (
+                    ("tf32_fit_mfu_pct", "tf32_fit_ms"),
+                    ("official_mfu_at_tf32_peak_pct", "official_ms"),
+                ):
+                    self.assertAlmostEqual(
+                        row[key],
+                        100 * row["h100_logical_flop"] / row["devices"] / row[ms] / 1e9 / 494.7,
+                    )
+
+    def test_patched_library_required(self):
+        other = verify.read(ROOT / "benchmarks/official/R32.json")
+        with self.assertRaises(ValueError):
+            verify.sync_rows(self.route, self.spec, other)
+        proof = verify.read(ROOT / "benchmarks/evidence/upstream.json")
+        proof["tf32_fit"]["patched"]["fit.patch"] = "0" * 64
+        with self.assertRaises(ValueError):
+            verify.provenance.source(
+                proof, verify.read(ROOT / "benchmarks/evidence/standard.json"), ROOT
+            )
 
     def test_calculated_tables(self):
         for name, rows in verify.audit(ROOT).items():

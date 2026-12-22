@@ -105,8 +105,19 @@ def fit_trace(profile):
 
 
 def executed(fmt, mode):
-    """The pinned compressed CUDA fitter uses CUBLAS_PEDANTIC_MATH for both exports."""
-    return "fp32" if fmt == "pt2" else GPU_MODE[mode]
+    """Compare both TF32-enabled versions against the same dense TF32 peak."""
+    check(fmt in WEIGHTS, "Unknown model")
+    return GPU_MODE[mode]
+
+
+def kernel_mode(route):
+    # With the official fitter, the compressed benchmark executes no TF32
+    # GEMM during steady-state inference. Its comparison still uses 494.7.
+    return (
+        "fp32"
+        if route["fmt"] == "pt2" and route.get("fitter") == "official"
+        else route["h100_mode"]
+    )
 
 
 def stats_for(mode, fmt, asc_ms, gpu_ms, flops, frames, n, world, gpu_flops=None):
@@ -287,7 +298,7 @@ def sync_rows(route, spec, record):
     )
     math_check(route, record["h100"]["engine"])
     if name in ("R32", "BM32"):
-        trace_check(executed(fmt, mode), record["h100"]["profile"])
+        trace_check(kernel_mode(route), record["h100"]["profile"])
         if fmt == "pt":
             fit_trace(record["h100"]["profile"])
     span = {platform: {w: [] for w in DEVICES} for platform in ("ascend", "h100")}
@@ -463,7 +474,7 @@ def standard(route, record):
     base_steps = 600 if fmt == "pt" else 1200
     f = logical(fmt, 32, 6144, 4735208)
     math_check(route, record["engine"])
-    trace_check(executed(fmt, mode), record["profile"])
+    trace_check(kernel_mode(route), record["profile"])
     calls = 3 if fmt == "pt" else 1
     if fmt == "pt":
         fit_trace(record["profile"])
@@ -654,6 +665,11 @@ def control_rows(route, records, primary):
         )
         if route["fmt"] == "pt":
             fit_trace(rec["profile"])
+        if route.get("fitter") == "tf32":
+            check(
+                rec["profile"]["tf32_kernels"] > 0, "No TF32 matrix kernels in the public API probe"
+            )
+        if route["fmt"] == "pt" or route.get("fitter") == "tf32":
             check(
                 rec["cuda_infer"] == 2 and rec["extension_sha256"] == route["extension_sha256"],
                 "API control used another library",
@@ -732,7 +748,10 @@ def audit(root=ROOT):
     )
     runs = []
     cases = route["cases"]
-    check(cases == ["R32"] or cases == list(CASES), "Invalid case list")
+    check(
+        cases and cases == [x for x in CASES if x in cases] and cases[0] == "R32",
+        "Invalid case list",
+    )
     for name in cases:
         spec = read(root / "configs" / "h100" / (name + ".json"))
         ref = read(root / "configs" / "ascend" / (name + ".json"))
@@ -771,7 +790,88 @@ def audit(root=ROOT):
         runs.extend(rows)
     tables = {"standard.csv": [single], "observations.csv": obs, "scaling.csv": runs}
     tables["public_api.csv"] = control_rows(route, read(folder / "public_api.json"), primary)
+    if prec == "hf32":
+        import_dir = root / "benchmarks" / "official"
+        check(route.get("fitter") == "tf32" and "tf32_fit" in source, "Missing TF32 fitting build")
+        check(
+            route["official_sha256"] == source["rebuild"]["tested"]["sha256"],
+            "Reference build mismatch",
+        )
+        base = dict(route, fitter="official", extension_sha256=route["official_sha256"])
+        original = read(import_dir / "standard.json")
+        check(
+            original["engine"]
+            == dict(primary["engine"], extension_sha256=base["extension_sha256"]),
+            "Different engine or export",
+        )
+        check(
+            [r["device"] for r in primary["h100"]]
+            == [d for d in (range(4) if fmt == "pt" else range(4, 8)) for _ in range(2)],
+            "Unexpected H100 allocation",
+        )
+        check(primary["profile"]["frames"] == original["profile"]["frames"], "Different probe size")
+        check(
+            primary["profile"]["tf32_kernels"] > original["profile"]["tf32_kernels"],
+            "Fitter probe does not show additional TF32 calls",
+        )
+        check(
+            original["ascend"] == primary["ascend"]
+            and original["accuracy"]["cpu_sha256"] == primary["accuracy"]["cpu_sha256"],
+            "Different Ascend or CPU output",
+        )
+        check(
+            primary["accuracy"]["h100"]["official_output_sha256"]
+            == original["accuracy"]["h100"]["output_sha256"],
+            "Reference output mismatch",
+        )
+        validate_accuracy(primary["accuracy"]["h100"]["vs_official"], 32, 6144)
+        before, _ = standard(base, original)
+        control_rows(base, read(import_dir / "public_api.json"), original)
+        summary = [fit_row("standard", before, single)]
+        for name in cases:
+            ref_record = read(import_dir / (name + ".json"))
+            measured = read(folder / (name + ".json"))
+            check(ref_record["ascend"] == measured["ascend"], "Mismatched Ascend records")
+            check(
+                ref_record["h100"]["checked_inputs"] == measured["h100"]["checked_inputs"],
+                "Mismatched GPU inputs",
+            )
+            check(ref_record["h100"]["engine"] == original["engine"], "Reference engine changed")
+            spec = read(root / "configs/h100" / (name + ".json"))
+            reference_rows = sync_rows(base, spec, ref_record)
+            new_rows = [row for row in runs if row["case"] == name]
+            for a, b in zip(reference_rows, new_rows, strict=True):
+                summary.append(fit_row(name, a, b))
+        tables["fitter_comparison.csv"] = summary
     return tables
+
+
+def fit_row(name, official, patched):
+    for key in (
+        "devices",
+        "atoms_per_frame",
+        "frames_total",
+        "h100_model_calls",
+        "h100_logical_flop",
+        "ascend_ms",
+        "ascend_mfu_pct",
+    ):
+        check(official[key] == patched[key], "Change in work or reference between runs")
+    return dict(
+        case=name,
+        devices=patched["devices"],
+        atoms_per_frame=patched["atoms_per_frame"],
+        frames_total=patched["frames_total"],
+        h100_logical_flop=patched["h100_logical_flop"],
+        peak_tflops=GPU["tf32"],
+        official_ms=official["h100_ms"],
+        tf32_fit_ms=patched["h100_ms"],
+        saved_ms=official["h100_ms"] - patched["h100_ms"],
+        throughput_gain_pct=100 * (official["h100_ms"] / patched["h100_ms"] - 1),
+        official_mfu_at_tf32_peak_pct=official["h100_mfu_pct"],
+        tf32_fit_mfu_pct=patched["h100_mfu_pct"],
+        mfu_delta_pp=patched["h100_mfu_pct"] - official["h100_mfu_pct"],
+    )
 
 
 def main():
