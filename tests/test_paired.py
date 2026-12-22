@@ -170,7 +170,9 @@ class MatchingTests(unittest.TestCase):
                 current["engine"]["cuda_package_sha256"], other["engine"]["cuda_package_sha256"]
             )
         rows = verify.audit(ROOT)["fitter_comparison.csv"]
-        self.assertEqual(len(rows), 1 + 4 * len(self.route["cases"]))
+        self.assertEqual(
+            len(rows), 1 + 4 * len(self.route["cases"]) - len(self.route["four_device_cases"])
+        )
         for row in rows:
             self.assertEqual(row["peak_tflops"], 494.7)
             self.assertAlmostEqual(row["saved_ms"], row["official_ms"] - row["tf32_fit_ms"])
@@ -186,6 +188,24 @@ class MatchingTests(unittest.TestCase):
                         row[key],
                         100 * row["h100_logical_flop"] / row["devices"] / row[ms] / 1e9 / 494.7,
                     )
+
+    def test_matched_devices_only(self):
+        rows = verify.audit(ROOT)["scaling.csv"]
+        for case in self.route["cases"]:
+            actual = [r["devices"] for r in rows if r["case"] == case]
+            expected = [1, 2, 4] if case in self.route["four_device_cases"] else [1, 2, 4, 8]
+            self.assertEqual(actual, expected)
+            if expected[-1] == 4:
+                spec = verify.read(ROOT / f"configs/h100/{case}.json")
+                record = verify.read(ROOT / f"benchmarks/evidence/{case}.json")
+                self.assertEqual(record["h100"]["devices"], [0, 1, 2, 3])
+                self.assertEqual([p["world"] for p in record["h100"]["phases"]], [1, 2, 4, 4, 2, 1])
+                self.assertEqual(len(record["h100"]["checked_inputs"]), 4)
+                for bad_key in ("devices", "phases", "checked_inputs"):
+                    bad = copy.deepcopy(record)
+                    bad["h100"][bad_key].pop()
+                    with self.assertRaises(ValueError):
+                        verify.sync_rows(self.route, spec, bad)
 
     def test_patched_library_required(self):
         other = verify.read(ROOT / "benchmarks/official/R32.json")
