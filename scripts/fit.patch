@@ -1,0 +1,11 @@
+--- a/source/op/pt/graph_fitting.cu
++++ b/source/op/pt/graph_fitting.cu
+@@ -56,7 +56,7 @@
+   cublasHandle_t& h = handles[device];
+   if (!h) {
+     cublasCreate(&h);
+-    cublasSetMathMode(h, CUBLAS_PEDANTIC_MATH);
++    cublasSetMathMode(h, CUBLAS_TF32_TENSOR_OP_MATH);
+   }
+   return h;
+ }

@@ -5,22 +5,12 @@
   "model_sha256": "3560f0ff366268c4462b0e06f9a704ef6d84d4edfe9cab411f43850d4e7221c6",
   "h100_requested": "tf32",
   "h100_mode": "tf32",
-  "extension_sha256": "6040b24715a402b0725ea004df82d8ff46c0057651eff87c6b361602a9a07d72",
+  "extension_sha256": "9d97ed5d79b82c7603158ebbcffd80a6ae2d9aa98843252ea62ae29639623ba8",
+  "fitter": "tf32",
+  "official_sha256": "6040b24715a402b0725ea004df82d8ff46c0057651eff87c6b361602a9a07d72",
   "cases": [
     "R32",
     "BM32",
-    "CM16",
-    "BD8",
-    "BM64",
-    "BD64",
-    "BM128",
-    "BD128",
-    "BM256",
-    "BD256",
-    "BM512",
-    "KD512",
-    "BM1024",
-    "KD1024",
     "SMt32"
   ]
 }

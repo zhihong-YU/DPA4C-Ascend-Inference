@@ -326,5 +326,26 @@
       "temporary_names": 13,
       "normalized_sha256": "424742f67407eea42bc8ac462e75c954bbba1431f801d10b6411ef67e055fbe5"
     }
+  },
+  "tf32_fit": {
+    "patched": {
+      "graph_fitting.cu": "17ed7f575ae2283ee96ab28f36a9f829f58e67a83c1d60b4934f27ff9333cc70",
+      "graph_fitting.o": "906ccd9b04e44a71d0c304bec6af02e464b08b5d6270c3627bdb2919419b5739",
+      "deepmd_ops.so": "9d97ed5d79b82c7603158ebbcffd80a6ae2d9aa98843252ea62ae29639623ba8",
+      "fit.patch": "c096153904254c2571dce5e0d133dc740c6dbe6aa4572411f251a06751d90294"
+    },
+    "original": {
+      "dpa4c_graph_compress.o": "a05f9b68d54b46d5b7c396ce840b4cd61aa5934faec037c0cf5b2dddfd207f6b",
+      "edge_force_virial.o": "2346f61339fbaabf3a836d98b6dc5a2ac4c32588172fbd64dc4870dece930141",
+      "dpa4c_graph_compress_c8.o": "0595b374405fbf4bce1caf0d9876162ebda106dc497c98b1d1f0cbc9986d759d",
+      "dpa4c_graph_compress_c16.o": "4bea37c4e3813db618eef2a46d1fb6a1492d584dc217f524b252d94f13a48791",
+      "dpa4c_graph_compress_c32.o": "cc031c4aae7b463e82a1fc92f1ca799e6f6ea250d28f27de48d053983a44031e",
+      "dpa4c_graph_compress_c64.o": "83a14889bb5f2c6fdcdeb183f3a75bb3b01b32394f7f997a9d5186c2e64a4fef",
+      "dpa4c_graph_compress_c128.o": "a5dd1b0ebcdeefb55aad756b5646d99a9be452606c4888bb1d9441bbc7deb4db",
+      "graph_fitting.o": "5748c547bf8703f82a2a2953db3e36692d087a8c3dd89884b5b04d74b2a9b97f",
+      "F.so": "6040b24715a402b0725ea004df82d8ff46c0057651eff87c6b361602a9a07d72"
+    },
+    "script_sha256": "988ea67ee150e2fb9f935a640460e15cb800bb04e1a21f68ca7d1de6ee3643a6",
+    "upstream_revision": "17974494c07a6ccd2665d0b4131549acd78dc9d2"
   }
 }

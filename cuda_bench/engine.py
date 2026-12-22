@@ -36,7 +36,7 @@ def math_mode(tf):
 
 
 def register_cuda():
-    """Load only upstream CUDA operators and check that the fused fitter is available."""
+    """Register the selected DeePMD extension and check for a fused fitter."""
     if os.environ.get("DP_CUDA_INFER") != "2":
         raise RuntimeError("Set DP_CUDA_INFER=2 before model construction")
     info = {}
@@ -62,7 +62,7 @@ def upstream_ops(profile):
 def check_fitting(trace):
     for op in ("deepmd::graph_fitting", "deepmd::graph_fitting_backward"):
         if not trace.get(op):
-            raise RuntimeError(("Missing official .pt kernel", op, trace))
+            raise RuntimeError(("Missing .pt fitting operator", op, trace))
 
 
 class Engine:

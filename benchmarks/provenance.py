@@ -18,8 +18,30 @@ def source(proof, primary, root):
     engine = primary["engine"]
     diff = proof["rebuild"]
     old, new = diff["tested"], diff["rebuilt"]
+    fit = proof.get("tf32_fit")
+    if fit is not None:
+        updated = fit["patched"]
+        base = fit["original"]
+        require(
+            old["sha256"]
+            == base["F.so"]
+            == "6040b24715a402b0725ea004df82d8ff46c0057651eff87c6b361602a9a07d72"
+            and updated["deepmd_ops.so"]
+            == engine["extension_sha256"]
+            == "9d97ed5d79b82c7603158ebbcffd80a6ae2d9aa98843252ea62ae29639623ba8"
+            and updated["graph_fitting.o"] != base["graph_fitting.o"]
+            and len([name for name in base if name.endswith(".o") and name != "graph_fitting.o"])
+            == 7
+            and updated["graph_fitting.cu"]
+            == "17ed7f575ae2283ee96ab28f36a9f829f58e67a83c1d60b4934f27ff9333cc70"
+            and updated["fit.patch"]
+            == sha(root / "scripts/fit.patch")
+            == "c096153904254c2571dce5e0d133dc740c6dbe6aa4572411f251a06751d90294"
+            and fit["script_sha256"] == sha(root / "scripts/build_tf32_fit.sh"),
+            "Fitting patch or measured extension changed",
+        )
     require(
-        old["sha256"] == engine["extension_sha256"]
+        old["sha256"] == (fit["original"]["F.so"] if fit else engine["extension_sha256"])
         and diff["binary_identical"] == (old["sha256"] == new["sha256"])
         and old["temporary_names"] == 13
         and old["nv_fatbin_bytes"] == 37220176
@@ -28,7 +50,7 @@ def source(proof, primary, root):
         and old["text_sha256"] == "be1614960beb2b826d308b5837956ee049684c1f2625e3c457bb2706da587c28"
         and set(old) == set(new)
         and all(v == new[k] for k, v in old.items() if k != "sha256"),
-        "Rebuilt CUDA code differs from measured code",
+        "Rebuilt unmodified reference is inconsistent",
     )
     require(
         proof["commit"] == engine["upstream"] and proof["deepmd"] == engine["deepmd"],
