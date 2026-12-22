@@ -22,13 +22,15 @@
 | MFU 分母 | 88.2787 TFLOPS | 67 TFLOPS |
 | 独立运行次数 | 8 | 8 |
 
-**如何读这组数据**　相对 MFU = 昇腾 MFU ÷ H100 MFU，实际速度看相同输入下的帧吞吐。在默认电荷和自旋下，昇腾复用按元素对预先计算的调制参数，H100 逐边计算，因此两端按各自的推理路径统计逻辑 FLOP。H100 将每步分为 3 批，每批 2,048 帧，拼接和同步均计时。昇腾采用实测矩阵乘峰值，H100 采用稠密 FP32 标称峰值。H100 使用 DeePMD 的 FP32 模型和拟合算子。[计时范围、算子设置与计算方法](docs/h100.md)
+**如何读这组数据**　相对 MFU = 昇腾 MFU ÷ H100 MFU，实际速度看相同输入下的帧吞吐。在默认电荷和自旋下，昇腾复用按元素对预先计算的调制参数，H100 逐边计算，因此两端按各自的推理路径统计逻辑 FLOP。H100 将每步分为 3 批，每批 2,048 帧，拼接和同步均计时。
+
+昇腾采用实测 FP32 矩阵乘峰值。H100 运行 DeePMD 的 FP32 推理，MFU 采用 FP32 标称峰值。[计时范围、算子设置与计算方法](docs/h100.md)
 
 **输出精度**　取一次完整推理的 6,144 帧，与同一模型的 CPU FP32 输出逐项比较。力的相对 L₂ 误差为昇腾 **0.00008232%**、H100 **0.0001067%**。能量、力和维里的 RMSE 在两端均满足项目限值。[能量、力和维里的误差与判定方法](docs/validation.md)
 
 ## 测了哪些负载
 
-下表固定每卡每步 55,296 帧，每帧 32 个原子。每张卡独立处理一批不同的分子，表中吞吐按所有卡合计。相对 MFU 和相对吞吐均以相同卡数的 H100 为分母。
+下表固定每卡每步 55,296 帧，每帧 32 个原子。各卡独立处理不同的输入分片，吞吐按所有卡合计。相对 MFU 和相对吞吐均以相同卡数的 H100 为分母。
 
 | 卡数 | 每卡帧数 | 每步总原子数 | 昇腾 MFU | H100 MFU | 相对 MFU | 相对吞吐 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,13 +41,13 @@
 
 - **固定每卡负载**　昇腾 8 卡吞吐达到同批量单卡的 **7.997 倍**，每卡 MFU 保留 **99.96%**。两端均以最早开始和最晚完成的时间计算整组耗时，含卡间等待。
 - **固定总帧数**　将同一批 55,296 帧均分到各卡。昇腾从单卡的 433.129 ms 降至 8 卡的 56.481 ms，加速 **7.669 倍**。H100 同一批次加速 **7.981 倍**。
-- **不同原子数**　分子、分子组合和碳团簇覆盖每帧 8 至 1,024 个原子。15 组负载均测了 1、2、4 卡，其中 15 组还测了 8 卡。[逐组步时、显存与多卡效率](docs/scaling.md)
+- **不同原子数**　分子、分子组合和碳团簇覆盖每帧 8 至 1,024 个原子。15 组负载均测了 1、2、4 和 8 卡。[逐组步时、显存与多卡效率](docs/scaling.md)
 
 ## 复核指标与运行推理
 
 [标准单卡](benchmarks/standard.csv) · [逐次计时](benchmarks/observations.csv) · [多卡与不同原子数](benchmarks/scaling.csv) · [计时与精度记录](benchmarks/evidence) · [昇腾配置](configs/ascend) · [H100 配置](configs/h100)
 
-使用 Python 3.11 或更高版本即可从仓库内的计时记录复算 MFU、相对吞吐和多卡效率，无需加速卡、模型和外部数据。
+使用 Python 3.11 或更高版本即可从计时记录复算 MFU、相对吞吐和多卡效率，无需加速卡、模型和外部数据。默认核对仓库内的 CSV，使用 `--export` 可将复算结果写入新目录。
 
 ```bash
 git clone --branch pt-fp32 https://github.com/zhihong-YU/DPA4C-Ascend-Inference.git
@@ -74,7 +76,7 @@ bash scripts/standard_ascend.sh "$PT" 0 single.json
 
 ### 昇腾多卡并行
 
-沿用上面的模型和输入。每张卡启动一个进程，按完整帧分配任务。以下两条命令依次运行每卡固定批量和全机固定批量的测试。
+沿用上面的模型和输入。每张卡启动一个进程，按完整帧分配任务。`BM32` 固定每张卡的帧数，`SMt32` 固定所有卡合计的帧数。
 
 ```bash
 source examples/scaling.sh
@@ -82,11 +84,11 @@ python -m lab.runner configs/ascend/BM32.json --devices 4 --name per-card-4
 python -m lab.runner configs/ascend/SMt32.json --devices 4 --name fixed-total-4
 ```
 
-`--devices 4` 使用 0–3 号卡，覆盖 1、2、4 卡。测到 8 卡时改用 `--devices 8`。每次运行使用新的 `--name`，逐卡记录写入 `measurements/runs/<name>/`。测试其他结构时替换[配置文件](configs/ascend)。例如 [8 原子碳团簇](configs/ascend/BD8.json) 只需要模型，[16 原子分子](configs/ascend/CM16.json) 还需将 `FIXTURE16` 设为 `training_source.npz` 的路径。
+`--devices 4` 使用 0–3 号卡，覆盖 1、2、4 卡。如需复现表中的 8 卡结果，将 `--devices 4` 改为 `--devices 8`。每次运行使用新的 `--name`，逐卡记录写入 `measurements/runs/<name>/`。测试其他结构时替换[配置文件](configs/ascend)。例如 [8 原子碳团簇](configs/ascend/BD8.json) 只需要模型，[16 原子分子](configs/ascend/CM16.json) 还需将 `FIXTURE16` 设为 `training_source.npz` 的路径。
 
 ### H100 单卡与多卡
 
-在独立的 CUDA 环境中，按 [H100 复测说明](docs/h100.md#如何在-h100-复测) 配好模型、输入文件和 CUDA 扩展。单卡计时直接使用标准输入。多卡计时先在 CPU 上生成抽样参考，再按卡数运行。
+在独立的 CUDA 环境中，按 [H100 复测说明](docs/h100.md#如何在-h100-复测) 配好模型、输入文件和 CUDA 扩展。多卡计时前先在 CPU 上生成抽样参考。下例从 0 号卡开始，两种并行方式共用一份参考。
 
 ```bash
 python -m cuda_bench.standard configs/h100/R32.json measurements/single --device 0 --probe
