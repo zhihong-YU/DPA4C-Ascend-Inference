@@ -285,6 +285,28 @@ def spec_check(route, spec):
         )
 
 
+def paired_widths(route, name):
+    """Retain only the device counts actually run with the patched extension."""
+    reduced = route.get("fitter") == "tf32" and name in route.get("four_device_cases", ())
+    return DEVICES[:3] if reduced else DEVICES
+
+
+def paired_results(route, spec, official, measured, rows):
+    """Match original measurements to the same active ranks and windows."""
+    check(official["ascend"] == measured["ascend"], "Mismatched Ascend records")
+    name = measured["name"]
+    widths = paired_widths(route, name)
+    count = 16 if spec["case"]["kind"] == "fixed" else widths[-1]
+    check(
+        official["h100"]["checked_inputs"][:count] == measured["h100"]["checked_inputs"],
+        "Mismatched GPU inputs",
+    )
+    base = dict(route, fitter="official", extension_sha256=route["official_sha256"])
+    reference = sync_rows(base, spec, official)
+    check(tuple(row["devices"] for row in rows) == widths, "Missing matched GPU count")
+    return [fit_row(name, a, b) for a, b in zip(reference[: len(widths)], rows, strict=True)]
+
+
 def sync_rows(route, spec, record):
     spec_check(route, spec)
     c = spec["case"]
@@ -301,7 +323,10 @@ def sync_rows(route, spec, record):
         trace_check(kernel_mode(route), record["h100"]["profile"])
         if fmt == "pt":
             fit_trace(record["h100"]["profile"])
-    span = {platform: {w: [] for w in DEVICES} for platform in ("ascend", "h100")}
+    widths = paired_widths(route, name)
+    if route.get("fitter") == "tf32" and "four_device_cases" in route:
+        check(record["h100"]["devices"] == list(range(widths[-1])), "Different GPU allocation")
+    span = {platform: {w: [] for w in widths} for platform in ("ascend", "h100")}
     chunk_counts = {}
     divisions = (
         (2 if fixed else math.ceil(max(x["edges"] for x in spec["ref"]) / 1_650_000))
@@ -319,7 +344,8 @@ def sync_rows(route, spec, record):
             )
         else:
             # Preserve both native cutoff decisions, including pairs close to 6 Å.
-            for q, x in zip(rec["checked_inputs"], spec["ref"], strict=True):
+            inputs = spec["ref"] if fixed else spec["ref"][: widths[-1]]
+            for q, x in zip(rec["checked_inputs"], inputs, strict=True):
                 check(q["input_sha256"] == x["input_sha256"], "Input SHA-256 mismatch")
                 check(
                     abs(q["edges"] - x["edges"]) <= max(8, x["edges"] * 1e-5),
@@ -335,7 +361,10 @@ def sync_rows(route, spec, record):
                     ),
                     "CUDA logical FLOP mismatch",
                 )
-        for phase, expected in zip(rec["phases"], spec["phases"], strict=True):
+        plan = spec["phases"]
+        if platform == "h100":
+            plan = [phase for phase in plan if phase["world"] in widths]
+        for phase, expected in zip(rec["phases"], plan, strict=True):
             check(
                 phase["world"] == expected["world"]
                 and (platform == "ascend" or all(phase[k] == v for k, v in expected.items())),
@@ -371,9 +400,10 @@ def sync_rows(route, spec, record):
                     "CUDA partial work",
                 )
             dt = window(phase["times_ns"], w, phase["steps"])
-            span[platform][w].append((dt, phase["steps"]))
+            if w in widths:
+                span[platform][w].append((dt, phase["steps"]))
     rows = []
-    for w in DEVICES:
+    for w in widths:
         active = spec["ref"] if fixed else spec["ref"][:w]
         edges = sum(x["edges"] for x in active)
         gpu_active = record["h100"]["checked_inputs"][: len(active)]
@@ -752,6 +782,14 @@ def audit(root=ROOT):
         cases and cases == [x for x in CASES if x in cases] and cases[0] == "R32",
         "Invalid case list",
     )
+    if "four_device_cases" in route:
+        reduced = route["four_device_cases"]
+        check(
+            prec == "hf32"
+            and reduced
+            == [key for key in cases if key in reduced and key not in ("R32", "BM32", "SMt32")],
+            "Invalid four-device run list",
+        )
     for name in cases:
         spec = read(root / "configs" / "h100" / (name + ".json"))
         ref = read(root / "configs" / "ascend" / (name + ".json"))
@@ -831,17 +869,10 @@ def audit(root=ROOT):
         for name in cases:
             ref_record = read(import_dir / (name + ".json"))
             measured = read(folder / (name + ".json"))
-            check(ref_record["ascend"] == measured["ascend"], "Mismatched Ascend records")
-            check(
-                ref_record["h100"]["checked_inputs"] == measured["h100"]["checked_inputs"],
-                "Mismatched GPU inputs",
-            )
             check(ref_record["h100"]["engine"] == original["engine"], "Reference engine changed")
             spec = read(root / "configs/h100" / (name + ".json"))
-            reference_rows = sync_rows(base, spec, ref_record)
             new_rows = [row for row in runs if row["case"] == name]
-            for a, b in zip(reference_rows, new_rows, strict=True):
-                summary.append(fit_row(name, a, b))
+            summary.extend(paired_results(route, spec, ref_record, measured, new_rows))
         tables["fitter_comparison.csv"] = summary
     return tables
 
