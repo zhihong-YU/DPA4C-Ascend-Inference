@@ -19,7 +19,7 @@
   ],
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 512,
     "case": "diamond",
     "tiles": 210,

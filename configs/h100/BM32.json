@@ -1,8 +1,8 @@
 {
-  "tag": "BM32_3",
+  "tag": "BM32_2",
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 32,
     "case": "molecule",
     "tiles": 864,

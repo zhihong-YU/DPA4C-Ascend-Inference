@@ -1,9 +1,9 @@
 {
-  "branch": "pt2-hf32",
+  "branch": "pt2-fp32",
   "fmt": "pt2",
-  "prec": "hf32",
+  "prec": "fp32",
   "model_sha256": "e785f49a50bfe4e771313546c8e7c8300affb3182449c67b6d4326482791f1dc",
-  "h100_requested": "tf32",
+  "h100_requested": "fp32",
   "h100_mode": "fp32",
   "extension_sha256": "6040b24715a402b0725ea004df82d8ff46c0057651eff87c6b361602a9a07d72",
   "payload_sha256": {
@@ -11,7 +11,7 @@
     "model_def_script.json": "244369a08f2a3b41996044b9c965a0935c503d3cb37933e238abd2b5043b2c5a",
     "metadata.json": "7100e403f24d82409f17a93bcd86549f14c92e5d94a65e5b0ec49f1ef43dba7d"
   },
-  "cuda_package_sha256": "9ee009fa83cd3d7456e594f3756fab2b8c78f27319473d797177593eddf7d73c",
+  "cuda_package_sha256": "f4a2e330c1a418d744fef19cd2b7eb9ed24bc5ed66dd2dee703c7b0c03afe1bb",
   "cases": [
     "R32",
     "BM32",

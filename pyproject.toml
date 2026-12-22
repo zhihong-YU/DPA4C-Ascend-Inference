@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dpa4c-ascend"
-version = "0.1.0+pt2hf32"
-description = "DPA4C pt2 HF32 inference on Ascend with paired H100 measurements"
+version = "0.1.0+pt2fp32"
+description = "DPA4C pt2 FP32 inference on Ascend with paired H100 measurements"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "ase>=3.22", "scipy>=1.10"]

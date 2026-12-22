@@ -19,7 +19,7 @@
   ],
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 1024,
     "case": "molecule",
     "tiles": 366,

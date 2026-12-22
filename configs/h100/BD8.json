@@ -1,8 +1,8 @@
 {
-  "tag": "BD8_3",
+  "tag": "BD8_2",
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 8,
     "case": "diamond",
     "tiles": 876,

@@ -1,8 +1,8 @@
 {
-  "tag": "KD1024_3",
+  "tag": "KD1024_2",
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 1024,
     "case": "diamond",
     "tiles": 210,

@@ -1,8 +1,8 @@
 {
-  "tag": "CM16_3",
+  "tag": "CM16_2",
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 16,
     "case": "molecule",
     "tiles": 876,

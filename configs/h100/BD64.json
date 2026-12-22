@@ -1,8 +1,8 @@
 {
-  "tag": "BD64_3",
+  "tag": "BD64_2",
   "case": {
     "fmt": "pt2",
-    "prec": "hf32",
+    "prec": "fp32",
     "n": 64,
     "case": "diamond",
     "tiles": 512,
