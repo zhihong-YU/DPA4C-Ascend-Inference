@@ -1,4 +1,4 @@
-# 压缩 .pt2 · HF32 的运行环境
+# 未压缩 .pt · FP32 的运行环境
 
 [返回本分支首页](../README.md) · [H100 实验](h100.md) · [误差定义](validation.md)
 
@@ -29,28 +29,28 @@ python -m dpa4c_ascend.build
 
 ## 模型与输入
 
-本分支使用带有原始五次压缩表的 dpa4c_canonical 归档。只读取归档中的 DeePMD 模型定义、参数和压缩表。包内为其他架构编译的程序不会在昇腾上执行。原始模型由 deepmodelingcommunity 发布，名称为 [DPA4C-Plus-OMol25-100M-v20260820.pt](https://huggingface.co/deepmodelingcommunity/DPA4C-OMol/blob/main/DPA4C-Plus-OMol25-100M-v20260820.pt)。[模型发布页](https://huggingface.co/deepmodelingcommunity/DPA4C-OMol) 标注的许可为 CC BY-NC 4.0。请按发布页说明取得可信权重。本次压缩归档由项目从原始模型导出，使用 DeePMD 的 enable_compression(5, 0.01, 0.1, -1)，最小邻居距离设为 0。原始归档需另行准备。不同工具链会影响二进制指纹。仓库没有附带模型、原始分子数据或第三方二进制包。若两份模型都已备好，可设置 `PT` 和 `PT2`，在独立的 CPU 环境中运行 `CUDA_VISIBLE_DEVICES="" DEVICE=cpu python -m scripts.verify_weights`，逐项对比参数。
+本分支使用原始 DPA4C-Plus-OMol25-100M 权重。模型保持未压缩状态，运行时直接计算径向网络。原始模型由 deepmodelingcommunity 发布，名称为 [DPA4C-Plus-OMol25-100M-v20260820.pt](https://huggingface.co/deepmodelingcommunity/DPA4C-OMol/blob/main/DPA4C-Plus-OMol25-100M-v20260820.pt)。[模型发布页](https://huggingface.co/deepmodelingcommunity/DPA4C-OMol) 标注的许可为 CC BY-NC 4.0。请按发布页说明取得可信权重。仓库没有附带模型、原始分子数据或第三方二进制包。若两份模型都已备好，可设置 `PT` 和 `PT2`，在独立的 CPU 环境中运行 `CUDA_VISIBLE_DEVICES="" DEVICE=cpu python -m scripts.verify_weights`，逐项对比参数。
 
 | 文件 | 用途 | SHA-256 |
 | --- | --- | --- |
-| `.pt2` | 本分支测量所用模型 | `e785f49a50bfe4e771313546c8e7c8300affb3182449c67b6d4326482791f1dc` |
+| `.pt` | 本分支测量所用模型 | `3560f0ff366268c4462b0e06f9a704ef6d84d4edfe9cab411f43850d4e7221c6` |
 | `inference_n32.npz` | 32 原子分子及由它们组成的大结构 | `134ff359a7b302200eae1af82136fc451f07843766879cbd3cc09d1e7b769776` |
 | `training_source.npz` | 16 原子构型，仅使用坐标、元素类型、电荷和自旋 | `9332345715a125c7aa79381332eb1a7f7042a297c7945eb260e2c377bb554d8a` |
 
-普通预测可使用兼容的`.pt2`文件。标准 MFU 只针对登记过的模型和输入。缺少原始分子数据时，可以先用仓库内的生成器测试碳团簇。
+普通预测可使用兼容的`.pt`文件。标准 MFU 只针对登记过的模型和输入。缺少原始分子数据时，可以先用仓库内的生成器测试碳团簇。
 
 ```bash
-export PT2=/path/to/dpa4c.pt2
+export PT=/path/to/dpa4c.pt
 python -m examples.diamond example.npz
-python -m dpa4c_ascend predict --model "$PT2" --input example.npz --output prediction.npz
-python -m dpa4c_ascend verify --model "$PT2" --input example.npz --report error.json
+python -m dpa4c_ascend predict --model "$PT" --input example.npz --output prediction.npz
+python -m dpa4c_ascend verify --model "$PT" --input example.npz --report error.json
 ```
 
 命令行拒绝覆盖已有文件。`verify` 在计时外做 CPU 参考计算。加入 `--require-limits` 后，若任一绝对误差超限，退出码为 2。
 
 ### 输入与返回值
 
-一次可以输入多帧非周期结构，每帧固定 32 个原子。截断半径 6 Å，描述符 128 通道，最高角动量为 3。只支持默认电荷和自旋 [0, 1]。同批最多有 35 种元素。
+一次可以输入多帧非周期结构，每帧固定 32 个原子。截断半径 6 Å，描述符 128 通道，最高角动量为 3。只支持默认电荷和自旋 [0, 1]。同批最多有 16 种元素。
 
 | 字段 | 形状 | 含义 |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ import os
 import numpy as np
 from dpa4c_ascend import Predictor
 
-predictor = Predictor(os.environ["PT2"], device=0)
+predictor = Predictor(os.environ["PT"], device=0)
 with np.load("example.npz", allow_pickle=False) as batch:
     result = predictor.predict(batch)
 print(result["energy"][0], result["force"].shape)
@@ -81,7 +81,7 @@ print(predictor.last_fallback_frames)
 ```bash
 export FIXTURE=/path/to/inference_n32.npz
 export FIXTURE16=/path/to/training_source.npz
-bash scripts/standard_ascend.sh "$PT2" 0 single.json
+bash scripts/standard_ascend.sh "$PT" 0 single.json
 source examples/scaling.sh
 python -m lab.runner configs/ascend/BM32.json --devices 8 --name molecule32
 python -m lab.runner configs/ascend/SMt32.json --devices 8 --name fixed32
@@ -89,6 +89,6 @@ python -m lab.runner configs/ascend/SMt32.json --devices 8 --name fixed32
 
 标准单卡的脚本会加载 `examples/env.sh`。扩展测试请先加载 `examples/scaling.sh`，它将内存分配器的 `expandable_segments` 设为 `False`，并将仓库根目录加入 Python 搜索路径。
 
-标准单卡先预热 60 步，再计时 1,200 步。标准表来自 4 张卡各 2 次独立启动，每次使用同一份输入。`lab.runner` 是多尺寸与多卡测试入口，独立于 32 原子预测接口。要复现碳团簇，可选 `configs/ascend/BD8.json` 等配置，只需模型，无需两个分子数据文件。
+标准单卡先预热 60 步，再计时 600 步。标准表来自 4 张卡各 2 次独立启动，每次使用同一份输入。`lab.runner` 是多尺寸与多卡测试入口，独立于 32 原子预测接口。要复现碳团簇，可选 `configs/ascend/BD8.json` 等配置，只需模型，无需两个分子数据文件。
 
 扩展测试默认使用 1 张卡，设备编号从 0 连续排列。每张卡一个进程，数据交换与计时都在同一节点。多卡测试使用空闲设备和共享目录，输出写入 `measurements/runs/`，复测时请换一个输出名。请保留 Python 断言。设备已占用、输入摘要不符、显存余量不足或输出检查失败，程序都会报错。

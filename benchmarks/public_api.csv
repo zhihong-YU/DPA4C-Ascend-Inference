@@ -1,3 +1,3 @@
 slot,entry,requested,warmup,steps,frames,ms,tf32_kernels,energy_rel_pct,force_rel_pct,virial_rel_pct
-0,DeepPot.eval,tf32,5,24,6144,854.912714083,0,0,0,0
-1,DeepPot.eval,tf32,5,24,6144,857.436625583,0,0,0,0
+0,DeepPot.eval,fp32,5,24,6144,1278.15797075,0,4.16202666133e-09,5.18672284748e-05,7.44247212542e-05
+1,DeepPot.eval,fp32,5,24,6144,1271.9715175,0,4.15844974054e-09,5.16857826261e-05,7.47754159989e-05

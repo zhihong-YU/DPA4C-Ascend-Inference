@@ -18,8 +18,8 @@
     15
   ],
   "case": {
-    "fmt": "pt2",
-    "prec": "hf32",
+    "fmt": "pt",
+    "prec": "fp32",
     "n": 8,
     "case": "diamond",
     "tiles": 876
@@ -27,90 +27,90 @@
   "phases": [
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 1
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 2
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 4
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 8
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 16
     },
     {
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "warmup": 5,
       "world": 1,
       "mode": "throughput"
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 16,
       "mode": "throughput"
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 16,
       "host": true
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 1,
       "host": true
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 16
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 8
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 4
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 2
     },
     {
       "warmup": 5,
-      "steps": 26,
-      "window": 0,
+      "steps": 14,
+      "window": 8,
       "world": 1
     }
   ],

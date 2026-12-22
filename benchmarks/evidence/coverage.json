@@ -1,22 +1,23 @@
 {
-  "model_sha256": "e785f49a50bfe4e771313546c8e7c8300affb3182449c67b6d4326482791f1dc",
-  "precision": "hf32",
-  "format": "pt2",
+  "model_sha256": "3560f0ff366268c4462b0e06f9a704ef6d84d4edfe9cab411f43850d4e7221c6",
+  "precision": "fp32",
+  "format": "pt",
   "input_sha256": "45498364473923815c4e36491e8eafd11ddee2da9d9cc6cdc764f267c5696d36",
   "edges": 4735208,
   "streams": [
-    832,
-    1088,
-    1088,
-    1088,
-    1088,
-    960
+    768,
+    960,
+    960,
+    960,
+    960,
+    768,
+    768
   ],
-  "calls": 974,
-  "hits": 828,
-  "task_hits": 1452,
-  "tasks": 1796,
-  "coverage_pct": 85.01026694045174,
-  "task_pct": 80.84632516703786,
-  "idle_pct": 1.1304407483999968
+  "calls": 1077,
+  "hits": 900,
+  "task_hits": 5664,
+  "tasks": 7064,
+  "coverage_pct": 83.56545961002786,
+  "task_pct": 80.18120045300114,
+  "idle_pct": 0.45325067279057274
 }
