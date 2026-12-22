@@ -1,7 +1,7 @@
 {
-  "tag": "BM128_3",
+  "tag": "BM128_1",
   "case": {
-    "fmt": "pt2",
+    "fmt": "pt",
     "prec": "hf32",
     "n": 128,
     "case": "molecule",
@@ -13,85 +13,85 @@
   "phases": [
     {
       "world": 1,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 2,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 4,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 8,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 8,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 4,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 2,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     },
     {
       "world": 1,
-      "warmup": 5,
-      "steps": 26
+      "warmup": 1,
+      "steps": 3
     }
   ],
   "ref": [
     {
       "input_sha256": "e26ed53c4dff2385836d7b5784118ddb349a84834f15ad5e44e7bfc088121a59",
       "edges": 20972708,
-      "flops": 1720759535419
+      "flops": 6485339338859
     },
     {
       "input_sha256": "c7cf53b79d5437c869472baa687b99cccf61e165154989d6826725fa801b86e1",
       "edges": 20973418,
-      "flops": 1720765333989
+      "flops": 6485506435229
     },
     {
       "input_sha256": "1c2934ce55fc45c69a7cade43f718bc8857c7b14759ca4bec99f82ab2c36f2eb",
       "edges": 20973732,
-      "flops": 1720767898427
+      "flops": 6485580334187
     },
     {
       "input_sha256": "620d0afa6d1684adf6d1e87be8742ae9322cc11a88a0e226dab61f90a806baf0",
       "edges": 20974780,
-      "flops": 1720776457443
+      "flops": 6485826977843
     },
     {
       "input_sha256": "e9e3975150f26413d6531ec25b0993a3d17eb30f53f2d14f262f7a010a117eba",
       "edges": 20973546,
-      "flops": 1720766379365
+      "flops": 6485536559645
     },
     {
       "input_sha256": "79b95cfd4108713f9df42f617ed4d9f8ef26f281aa27a4d9b52bd4d1fc92905f",
       "edges": 20973308,
-      "flops": 1720764435619
+      "flops": 6485480547059
     },
     {
       "input_sha256": "fc9b44c231ece2d928d3f3f7f43e0a9e2edeb1c772c9d7d6873a682205db12ce",
       "edges": 20973426,
-      "flops": 1720765399325
+      "flops": 6485508318005
     },
     {
       "input_sha256": "e58d1dcc126457f6da6468a2c5b4dc5fd3e37521f23ef1814ab0551de44725da",
       "edges": 20973844,
-      "flops": 1720768813131
+      "flops": 6485606693051
     }
   ],
   "check": 32

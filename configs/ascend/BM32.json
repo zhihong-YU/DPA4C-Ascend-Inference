@@ -18,7 +18,7 @@
     15
   ],
   "case": {
-    "fmt": "pt2",
+    "fmt": "pt",
     "prec": "hf32",
     "n": 32,
     "case": "molecule",
@@ -27,36 +27,36 @@
   "phases": [
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 1
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 2
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 4
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 8
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 16
     },
     {
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "warmup": 5,
       "world": 1,
@@ -64,52 +64,52 @@
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 16,
       "mode": "throughput"
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 16,
       "host": true
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 1,
       "host": true
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 16
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 8
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 4
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 2
     },
     {
       "warmup": 5,
-      "steps": 26,
+      "steps": 14,
       "window": 0,
       "world": 1
     }

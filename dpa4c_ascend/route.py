@@ -1,6 +1,6 @@
-"""Defaults for the pt2-hf32 release."""
+"""Defaults for the pt-hf32 release."""
 
-FORMAT = "pt2"
+FORMAT = "pt"
 PRECISION = "hf32"
 WARMUP = 60
-STEPS = 1200
+STEPS = 600
