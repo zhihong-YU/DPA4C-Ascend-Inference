@@ -1,6 +1,19 @@
-# DPA4C-Ascend-Inference · 压缩模型 .pt2 · HF32
+# DPA4C-Ascend-Inference
 
-[.pt · FP32](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt-fp32) · [.pt · HF32](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt-hf32) · [.pt2 · FP32](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt2-fp32) · **.pt2 · HF32（当前分支）**
+## 四个分支的标准单卡结果
+
+**不同模型和精度的推理代码分别放在四个分支中。** 点击分支名即可查看对应的代码、测试配置和运行命令。当前默认分支为 `pt2-hf32`。
+
+每步 6,144 帧，每帧 32 个原子，同时计算能量、力和维里。相对 MFU 和吞吐比均按同一行的昇腾 910C 结果除以 H100 结果计算。
+
+| 代码分支 | 模型 | 昇腾 / H100 精度 | 昇腾 MFU | H100 MFU | 相对 MFU | 吞吐比 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| [`pt-fp32`](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt-fp32) | 未压缩 `.pt` | FP32 / FP32 | 36.867% | 17.815% | **206.94%** | 11.840× |
+| [`pt-hf32`](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt-hf32) | 未压缩 `.pt` | HF32 / TF32 | 20.239% | 3.084% | **656.29%** | 9.181× |
+| [`pt2-fp32`](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt2-fp32) | 压缩 `.pt2` | FP32 / FP32 | 23.945% | 20.965% | **114.21%** | 1.505× |
+| [`pt2-hf32`](https://github.com/zhihong-YU/DPA4C-Ascend-Inference/tree/pt2-hf32) | 压缩 `.pt2` | HF32 / TF32 | 13.692% | 3.626% | **377.56%** | 1.216× |
+
+## 当前分支 · 压缩模型 .pt2 · HF32
 
 [H100 对照](docs/h100.md) · [验证方法](docs/validation.md) · [大批次与多卡](docs/scaling.md) · [运行环境](docs/installation.md) · [Benchmark 数据](benchmarks) · [单卡与多卡运行](#复核指标与运行推理)
 
